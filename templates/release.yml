@@ -1,0 +1,26 @@
+# Copy to <repo>/.github/release.yml
+# Groups the list made by "Generate release notes" by PR label.
+# A PR goes into the first category whose labels match.
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: What's new
+      labels:
+        - feature
+        - enhancement
+    - title: Bug fixes
+      labels:
+        - fix
+        - bug
+    - title: Docs
+      labels:
+        - docs
+        - documentation
+    - title: Other
+      labels:
+        - "*"
