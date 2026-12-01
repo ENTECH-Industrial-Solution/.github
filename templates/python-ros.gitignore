@@ -1,0 +1,49 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# virtual environments
+.venv/
+venv/
+env/
+
+# ---- ROS 2 / colcon ----
+build/
+install/
+log/
+
+# ---- Node / web ----
+node_modules/
+dist/
+.next/
+
+# ---- secrets & local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config.local.*
+
+# ---- large / generated ----
+# downloaded by scripts/download_assets.sh (weights, maps -> GitHub Releases)
+assets/
+# recorded robot data
+*.bag
+*.db3
+*.mcap
+# TensorRT engines are built per device
+*.engine
+
+# ---- editor / OS ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
