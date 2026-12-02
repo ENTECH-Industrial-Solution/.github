@@ -23,6 +23,31 @@
 
 **ทุก repo ต้องมี** — `README.md` (ดู [templates/README.template.md](templates/README.template.md)), `.gitignore` (เริ่มจาก [templates/python-ros.gitignore](templates/python-ros.gitignore)) และ description สั้น ๆ ในหน้า repo
 
+### เอางานที่มีอยู่แล้วเข้า org [ข้อเสนอ]
+
+ใช้ตอนย้ายโปรเจกต์ที่ทำไว้ที่อื่นเข้ามา เช่น repo ส่วนตัว repo ในบัญชีอื่น หรือโฟลเดอร์ในเครื่องที่ยังไม่ขึ้น GitHub ทำตามลำดับ เพราะบางอย่างแก้ทีหลังไม่ได้
+
+1. **ตรวจก่อน ยังไม่ต้องแก้** — หาความลับและ IP ของหุ่นทั้งในไฟล์ปัจจุบันและใน**ประวัติ commit** หา `.venv/` `node_modules/` `build/` `install/` `log/` `.engine` และไฟล์ที่ใหญ่เกิน 50 MB ที่เคย commit ไป และดูว่าชื่อ repo ตรงกติกาหรือยัง
+   ```bash
+   git log --all --name-only --format= | sort -u                      # ทุกไฟล์ที่เคย commit
+   git log --all -p | grep -inE "password|passwd|token|api[_-]?key|secret|PRIVATE KEY"
+   ```
+2. **เจอความลับในประวัติ: หยุด** — เปลี่ยนรหัส/key นั้นก่อนเสมอ ถ้าจะลบออกจากประวัติ (เช่น `git filter-repo`) ต้องทำ**ก่อนย้าย** และคุยกันก่อน เพราะเป็นการเขียนประวัติใหม่
+3. **ย้ายเข้า org** เป็น **private** และตั้งชื่อตามกติกาข้างบน
+   - อยู่บน GitHub แล้ว: ใช้ **Transfer** (Settings → Danger Zone → Transfer ownership) จะเก็บประวัติ issue และ PR ไว้ครบ และ URL เก่า redirect ให้
+     ```bash
+     gh api repos/<owner>/<repo>/transfer -f new_owner=ENTECH-Industrial-Solution -f new_name=<ชื่อใหม่>
+     ```
+     Transfer ไม่เปลี่ยน visibility ถ้า repo เดิมเป็น public ให้เปลี่ยนเป็น private หลังย้าย
+   - มีแค่ในเครื่อง: สร้าง repo ใหม่แล้ว push ครั้งแรก (ครั้งนี้ครั้งเดียวที่ push เข้า `main` ตรงได้ เพราะ repo ยังว่าง)
+     ```bash
+     gh repo create ENTECH-Industrial-Solution/<ชื่อ> --private --source . --push
+     ```
+4. **ทำให้ตรงมาตรฐานผ่าน PR** ใน repo ใหม่ตามปกติ — `git rm -r --cached` ของที่ไม่ควรอยู่ใน repo, เพิ่ม `.gitignore` และ `README.md` จาก templates, ย้ายไฟล์ใหญ่ไป Releases (ข้อ 4), ใส่ description
+5. **ทุกคนที่ clone ไว้** อัปเดต remote: `git remote set-url origin https://github.com/ENTECH-Industrial-Solution/<ชื่อ>.git`
+
+ถ้าใช้ AI ช่วยทำ ให้ติดตั้ง Agent Skills ของทีมก่อนเริ่ม skill `entech-contributing` มีขั้นตอนนี้อยู่แล้ว และจะใส่ `AGENTS.md` ให้ด้วย
+
 ## 2. Branch และ Pull Request
 
 - `main` = เวอร์ชันที่รันได้จริง **ห้าม push ตรง** ทุกการเปลี่ยนแปลงเข้าทาง PR
