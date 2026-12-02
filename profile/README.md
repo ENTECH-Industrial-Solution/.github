@@ -1,8 +1,7 @@
 <h1 align="center">Entech Industrial Solution Co., Ltd.</h1>
 
 <p align="center">
-  <strong>Measurement · Energy · Safety · Environment</strong><br>
-  บริษัท เอ็นเทค อินดัสเทรียล โซลูชั่น จำกัด
+  <strong>Measurement · Energy · Safety · Environment · Robotics</strong><br>
 </p>
 
 <p align="center">
