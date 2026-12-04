@@ -1,0 +1,17 @@
+# Copy to <repo>/.github/workflows/ci.yml. The checks themselves live in the org .github repo.
+# Not a Python repo: delete the python job.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-title:
+    uses: ENTECH-Industrial-Solution/.github/.github/workflows/pr-title.yml@main
+  python:
+    uses: ENTECH-Industrial-Solution/.github/.github/workflows/python.yml@main

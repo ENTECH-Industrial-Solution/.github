@@ -1,0 +1,8 @@
+# Copy to the repo root. Same rules in every ENTECH repo; CI and pre-commit both read this file.
+line-length = 100
+target-version = "py310"  # ROS 2 Humble; newer distros run this code too
+
+[lint]
+# E/W/F = pycodestyle + pyflakes, I = import order, N = PEP 8 names,
+# B = common bugs, UP = modern syntax, BLE = no blind `except Exception`
+select = ["E", "F", "W", "I", "N", "B", "UP", "BLE"]

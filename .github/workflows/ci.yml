@@ -1,0 +1,13 @@
+# This repo has no Python, so only the PR title is checked.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  pr-title:
+    uses: ./.github/workflows/pr-title.yml
