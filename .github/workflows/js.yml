@@ -1,0 +1,32 @@
+# Reusable: called from each repo's .github/workflows/ci.yml (see templates/ci.yml).
+# Runs the repo's own npm scripts, so each repo decides what "lint" means; a missing script is skipped.
+name: js
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Folder that holds package.json, e.g. frontend
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+      - run: npm ci  # needs a committed package-lock.json (CONTRIBUTING section 5)
+      - run: npm run lint --if-present
+      - run: npm run format:check --if-present
+      - run: npm run typecheck --if-present

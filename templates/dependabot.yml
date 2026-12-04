@@ -1,0 +1,26 @@
+# Copy to <repo>/.github/dependabot.yml. Delete the ecosystems the repo doesn't use;
+# for a package.json in a subfolder, set directory (e.g. /frontend).
+# Once a month, one PR per ecosystem, titled chore(deps): ... so it passes the PR title check.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pip:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+      include: scope
