@@ -1,5 +1,5 @@
 # Copy to <repo>/.github/workflows/ci.yml. The checks themselves live in the org .github repo.
-# Not a Python repo: delete the python job.
+# Delete the jobs for languages the repo doesn't have (keep pr-title).
 name: ci
 
 on:
@@ -15,3 +15,7 @@ jobs:
     uses: ENTECH-Industrial-Solution/.github/.github/workflows/pr-title.yml@main
   python:
     uses: ENTECH-Industrial-Solution/.github/.github/workflows/python.yml@main
+  js:
+    uses: ENTECH-Industrial-Solution/.github/.github/workflows/js.yml@main
+    # with:
+    #   working-directory: frontend  # if package.json is not at the root

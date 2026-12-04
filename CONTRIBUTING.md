@@ -110,8 +110,14 @@ docs: install steps for Ubuntu 22.04
 
 ## 5. โค้ด
 
-**Python** — ใช้ [ruff](https://docs.astral.sh/ruff/) ทั้ง lint และ format (`ruff check . && ruff format .`) ความยาวบรรทัด 100 กฎอยู่ใน [templates/ruff.toml](templates/ruff.toml) [ข้อเสนอ]
-**TypeScript / JavaScript** — ESLint + Prettier ตามที่ตั้งไว้ใน repo
+**Python** — ใช้ [ruff](https://docs.astral.sh/ruff/) ทั้ง lint และ format (`ruff check . && ruff format .`) ความยาวบรรทัด 100 กฎอยู่ใน [templates/ruff.toml](templates/ruff.toml) ฟังก์ชันที่ไฟล์อื่นเรียกใช้ให้ใส่ type hints เช่น `def clamp_speed(v: float, max_speed: float) -> float:` (CI ไม่ตรวจข้อนี้) [ข้อเสนอ]
+**TypeScript / JavaScript** — ESLint + Prettier [ข้อเสนอ]
+- repo ที่ใช้ framework (Next.js, Vite) ใช้ config ESLint ที่ framework สร้างให้
+- JS ล้วนที่โหลดด้วย `<script>` (เช่น `robot_web_ui`) ใช้ [templates/eslint.config.mjs](templates/eslint.config.mjs) และ [templates/.prettierrc](templates/.prettierrc)
+- `package.json` มี script ชื่อ `lint`, `format:check` (และ `typecheck` ถ้าเป็น TS) CI จะเรียก script เหล่านี้ ตัวไหนไม่มีจะข้าม
+  ```json
+  "scripts": { "lint": "eslint .", "format": "prettier --write .", "format:check": "prettier --check ." }
+  ```
 **ROS 2**
 - ชื่อ package, node, topic เป็น `snake_case`
 - ค่าที่เปลี่ยนตามหุ่น/สถานที่ (IP, port, topic, ความเร็วสูงสุด) ต้องเป็น parameter
@@ -123,18 +129,28 @@ docs: install steps for Ubuntu 22.04
 
 ### ตรวจอัตโนมัติ [ข้อเสนอ]
 
-กติกาที่เครื่องตรวจได้ ให้เครื่องตรวจ คนจะได้ไม่ต้องจำ และไม่ต้องเถียงกันเรื่อง style ในรีวิว ทุก repo ใส่ 3 ไฟล์นี้จาก [templates/](templates/)
+กติกาที่เครื่องตรวจได้ ให้เครื่องตรวจ คนจะได้ไม่ต้องจำ และไม่ต้องเถียงกันเรื่อง style ในรีวิว ทุก repo ใส่ไฟล์เหล่านี้จาก [templates/](templates/)
 
 | ไฟล์ | วางที่ | ทำอะไร |
 |---|---|---|
-| [ruff.toml](templates/ruff.toml) | root ของ repo | กฎ lint/format ชุดเดียวกันทุก repo |
+| [ruff.toml](templates/ruff.toml) | root ของ repo | กฎ lint/format ชุดเดียวกันทุก repo (repo ที่มี Python) |
 | [.pre-commit-config.yaml](templates/.pre-commit-config.yaml) | root ของ repo | ตรวจในเครื่องก่อน commit: ruff, ความลับ (gitleaks), ไฟล์เกิน 50 MB, บรรทัดว่างท้ายไฟล์ |
-| [ci.yml](templates/ci.yml) | `.github/workflows/ci.yml` | ตรวจทุก PR บน GitHub: ชื่อ PR, ruff และ pytest ถ้ามีโฟลเดอร์ `tests/` |
+| [ci.yml](templates/ci.yml) | `.github/workflows/ci.yml` | ตรวจทุก PR บน GitHub: ชื่อ PR, ruff และ pytest ถ้ามี `tests/`, script `lint` / `format:check` / `typecheck` ของ JS ลบ job ของภาษาที่ repo ไม่มีออก |
+| [dependabot.yml](templates/dependabot.yml) | `.github/dependabot.yml` | เปิด PR อัปเวอร์ชัน library ให้เดือนละครั้ง (ดูหัวข้อ Dependency) |
 
 - ครั้งแรกในแต่ละเครื่อง: `pip install pre-commit` แล้วรัน `pre-commit install` ใน repo
 - CI ไม่ผ่านเพราะ format → รัน `ruff format .` แล้ว push ใหม่ · เพราะ lint → `ruff check --fix .` ข้อที่เหลือแก้เอง
 - repo เดิมที่เพิ่งเปิดใช้จะมี error เยอะ ให้แก้ทั้งหมดใน PR แยก (`style: apply ruff`) ไม่ปนกับงานอื่น
 - pre-commit ข้ามได้ด้วย `--no-verify` และ CI ไม่ได้ scan ความลับ เรื่องความลับในข้อ 4 จึงยังเป็นหน้าที่ของคน commit
+
+### Dependency [ข้อเสนอ]
+
+หุ่นที่ติดตั้งวันนี้กับเดือนหน้าต้องได้ library เวอร์ชันเดียวกัน ไม่อย่างนั้นโค้ดเดิมอาจพังเองโดยไม่มีใครแก้อะไร (เช่นตอน numpy 2 ออกมาแล้ว `cv_bridge` ของ ROS 2 Humble ใช้ไม่ได้)
+
+- **Python** — ใน `requirements.txt` ระบุเวอร์ชันตรง ๆ เช่น `numpy==1.26.4` เฉพาะ library ที่ import เอง อย่าใช้ `pip freeze` ทั้งเครื่อง (เครื่องที่ลง ROS จะได้ library ที่ไม่เกี่ยวมาเป็นร้อยตัว) ส่วน package ของ ROS ใส่ใน `package.xml` ตามปกติ
+- **JS** — commit `package-lock.json` และติดตั้งด้วย `npm ci` ไม่ใช่ `npm install`
+- **อัปเวอร์ชัน** — ทำผ่าน PR และทดสอบกับ sim หรือหุ่นก่อน merge Dependabot จะเปิด PR ให้เดือนละครั้ง (ชื่อ `chore(deps): ...`) คนดูแล repo รีวิวแล้ว merge
+- **แจ้งเตือนช่องโหว่** — เจ้าของ org เปิดครั้งเดียวที่ Organization settings → Code security → Dependabot alerts → Enable all ฟรีทุกแผน
 
 ### Test [ข้อเสนอ]
 
