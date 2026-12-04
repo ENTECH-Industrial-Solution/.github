@@ -51,12 +51,13 @@
 ## 2. Branch และ Pull Request
 
 - `main` = เวอร์ชันที่รันได้จริง **ห้าม push ตรง** ทุกการเปลี่ยนแปลงเข้าทาง PR
+- org ใช้ GitHub แผน Free ซึ่งตั้ง branch rule ให้ repo private ไม่ได้ ข้อนี้และข้อ approve ด้านล่างจึงเป็น**ข้อตกลงของทีม** GitHub ไม่ได้บล็อกให้
 - ชื่อ branch: `<type>/<คำอธิบายสั้น-kebab-case>` เช่น `feature/sdk-bridge`, `fix/isaac-import-6.1`, `docs/install-ubuntu`
   - type: `feature` `fix` `docs` `refactor` `chore` `test`
 - PR ต้องได้ **approve จากอีกคนอย่างน้อย 1 คน** ก่อน merge ห้าม approve/merge PR ของตัวเองโดยไม่มีคนดู [ข้อเสนอ]
 - ผู้รีวิวตอบภายใน **1 วันทำงาน** ถ้าด่วน (เช่น ก่อนเดโม่ลูกค้า) ทักในแชทได้เลย
 - PR เล็กดีกว่า PR ใหญ่: หนึ่ง PR = หนึ่งเรื่อง
-- **ชื่อ PR ใช้รูปแบบเดียวกับ commit** (ข้อ 3) เช่น `fix(rospider): stop video in hidden tabs` เพราะชื่อ PR จะกลายเป็น commit บน `main` และเป็นรายการใน release notes
+- **ชื่อ PR ใช้รูปแบบเดียวกับ commit** (ข้อ 3) เช่น `fix(rospider): stop video in hidden tabs` เพราะชื่อ PR จะกลายเป็น commit บน `main` และเป็นรายการใน release notes · CI ตรวจชื่อ PR ให้ (ข้อ 5)
 - Merge แบบ **Squash and merge** เพื่อให้ประวัติ `main` อ่านง่าย [ข้อเสนอ]
 - ก่อนเดโม่/อบรม: ออก release และให้หุ่น checkout tag นั้น ไม่ใช่ `main` — ดู [RELEASING.md](RELEASING.md)
 
@@ -70,6 +71,8 @@ git config --global user.email "อีเมลที่ผูกกับ GitHu
 ```
 
 **ข้อความ commit** [ข้อเสนอ] — รูปแบบ `<type>(<scope>): <สรุปสั้น>` ภาษาอังกฤษ ไม่เกิน ~72 ตัวอักษร บอกว่า *ทำอะไร* ส่วน *ทำไม* ใส่ในบรรทัดถัดไปหรือใน PR
+
+ที่**บังคับ**คือชื่อ PR (CI ตรวจ) ส่วน commit ระหว่างทำงานใน branch เขียนแบบไหนก็ได้ เพราะ squash merge แล้วบน `main` จะเหลือแค่ชื่อ PR แต่แนะนำให้ใช้รูปแบบเดียวกัน
 
 ```
 fix(rospider): stop video in hidden tabs
@@ -107,7 +110,7 @@ docs: install steps for Ubuntu 22.04
 
 ## 5. โค้ด
 
-**Python** — ใช้ [ruff](https://docs.astral.sh/ruff/) ทั้ง lint และ format (`ruff check . && ruff format .`) ความยาวบรรทัด 100 [ข้อเสนอ]
+**Python** — ใช้ [ruff](https://docs.astral.sh/ruff/) ทั้ง lint และ format (`ruff check . && ruff format .`) ความยาวบรรทัด 100 กฎอยู่ใน [templates/ruff.toml](templates/ruff.toml) [ข้อเสนอ]
 **TypeScript / JavaScript** — ESLint + Prettier ตามที่ตั้งไว้ใน repo
 **ROS 2**
 - ชื่อ package, node, topic เป็น `snake_case`
@@ -117,6 +120,46 @@ docs: install steps for Ubuntu 22.04
 **ทุกโปรเจกต์ที่คุยกับหุ่น** ควรมีวิธีรัน *โดยไม่มีหุ่น* (fake robot / sim / `--fake`) เพื่อให้คนอื่นลองและรีวิวได้
 
 **ภาษา** [ข้อเสนอ] — README และ commit เป็นภาษาอังกฤษ (ลูกค้าและผู้ผลิตอ่านได้) คอมเมนต์ในโค้ดใช้ไทยหรืออังกฤษก็ได้ แต่ให้เหมือนกันทั้ง repo
+
+### ตรวจอัตโนมัติ [ข้อเสนอ]
+
+กติกาที่เครื่องตรวจได้ ให้เครื่องตรวจ คนจะได้ไม่ต้องจำ และไม่ต้องเถียงกันเรื่อง style ในรีวิว ทุก repo ใส่ 3 ไฟล์นี้จาก [templates/](templates/)
+
+| ไฟล์ | วางที่ | ทำอะไร |
+|---|---|---|
+| [ruff.toml](templates/ruff.toml) | root ของ repo | กฎ lint/format ชุดเดียวกันทุก repo |
+| [.pre-commit-config.yaml](templates/.pre-commit-config.yaml) | root ของ repo | ตรวจในเครื่องก่อน commit: ruff, ความลับ (gitleaks), ไฟล์เกิน 50 MB, บรรทัดว่างท้ายไฟล์ |
+| [ci.yml](templates/ci.yml) | `.github/workflows/ci.yml` | ตรวจทุก PR บน GitHub: ชื่อ PR, ruff และ pytest ถ้ามีโฟลเดอร์ `tests/` |
+
+- ครั้งแรกในแต่ละเครื่อง: `pip install pre-commit` แล้วรัน `pre-commit install` ใน repo
+- CI ไม่ผ่านเพราะ format → รัน `ruff format .` แล้ว push ใหม่ · เพราะ lint → `ruff check --fix .` ข้อที่เหลือแก้เอง
+- repo เดิมที่เพิ่งเปิดใช้จะมี error เยอะ ให้แก้ทั้งหมดใน PR แยก (`style: apply ruff`) ไม่ปนกับงานอื่น
+- pre-commit ข้ามได้ด้วย `--no-verify` และ CI ไม่ได้ scan ความลับ เรื่องความลับในข้อ 4 จึงยังเป็นหน้าที่ของคน commit
+
+### Test [ข้อเสนอ]
+
+- **logic ที่ไม่แตะหุ่น** (kinematics, parser, state machine เช่น FSM หลบสิ่งกีดขวาง) → เขียน `pytest` ไว้ใน `tests/` แล้ว CI จะรันให้ test ในนี้ต้องรันได้โดยไม่มีหุ่นและไม่ต้องติดตั้ง ROS จึงควรแยก logic ออกจาก node ให้ import ได้โดยไม่ต้องใช้ `rclpy`
+- **โค้ดที่คุยกับหุ่น** → ทดสอบผ่านโหมดไม่มีหุ่น (ด้านบน) หรือหุ่นจริง แล้วระบุใน PR ว่าทดสอบแบบไหน
+- ไม่กำหนดเปอร์เซ็นต์ coverage แต่แก้บั๊กใน logic เมื่อไหร่ ให้เพิ่ม test ที่จับบั๊กนั้นด้วย
+
+### Error และ logging [ข้อเสนอ]
+
+- **ถ้าการเชื่อมต่อหลุด หรือเกิด exception ใน control loop ต้องสั่งหุ่นหยุด (ความเร็ว 0) ก่อน** แล้วค่อยจบหรือ retry ข้อนี้สำคัญกว่าเรื่อง style ทั้งหมด
+  ```python
+  try:
+      self.step()
+  except Exception:
+      self.publish_stop()  # หยุดหุ่นก่อนเสมอ
+      raise
+  ```
+- ใน node ใช้ `self.get_logger()` นอก node ใช้ `logging` ไม่ใช้ `print`
+- ห้าม `except:` เปล่า และห้ามจับ `Exception` แล้วเงียบ (ruff ตรวจให้) ให้จับ exception ที่เจาะจง เช่น `ValueError` ถ้าจะโยน exception ใหม่ใช้ `raise NewError(...) from e` เพื่อไม่ให้สาเหตุเดิมหาย
+- ข้อความ error บอกชื่อ parameter/topic และค่าที่ได้รับ เช่น `max_speed must be <= 1.0 m/s; got 2.5`
+
+### อื่น ๆ [ข้อเสนอ]
+
+- ไม่ทิ้งโค้ดที่ comment ไว้ git เก็บประวัติให้อยู่แล้ว
+- `TODO` ที่ยังค้างตอนขอรีวิว ให้เปิดเป็น issue แล้วอ้างเลข เช่น `# TODO(#12): รองรับ ROS 2 Jazzy`
 
 ## 6. Web UI ของหุ่น [ข้อเสนอ]
 
